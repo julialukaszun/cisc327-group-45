@@ -34,19 +34,22 @@ def test_add_book_success(page: Page): # fresh browser tab for each request
 
 
 def test_checkout_nonexistent_book_doesnt_create_loan(page: Page):
-    pass
-    '''
-     page.goto(f"{URL}/ui/loans")
-    
-        rows_before = page.locator("table tr").count() # num of table rows before the attempt (includes the header row)
-    
-        page.get_by_label("Book ID").fill("999999")
-        page.get_by_label("Member ID").fill("1")
-        page.get_by_role("button", name="Check Out").click()
-    
-        expect(page.get_by_text("not found", exact=False)).to_be_visible() 
-    
-        expect(page.locator("table tr")).to_have_count(rows_before) # no new loean created
-        expect(page.locator("table")).not_to_contain_text("999999")
-    '''
-   
+    page.goto(f"{URL}/ui/loans")
+    rows_before = page.locator("table tr").count()
+
+    page.get_by_label("Book ID").fill("999999")
+    page.get_by_label("Member ID").fill("1")
+    page.get_by_role("button", name="Check Out").click()
+    page.wait_for_load_state()
+
+
+    expect(page.get_by_label("Book ID")).to_have_value("") # form resets after submitting
+    expect(page.get_by_label("Member ID")).to_have_value("")
+
+    expect(page.locator("table tr")).to_have_count(rows_before) # nothing appears in the table
+    expect(page.locator("table")).not_to_contain_text("999999")
+
+  
+    page.goto(f"{URL}/ui/loans")                                   # nothing in table even after reload
+    expect(page.locator("table tr")).to_have_count(rows_before)
+    expect(page.locator("table")).not_to_contain_text("999999")
